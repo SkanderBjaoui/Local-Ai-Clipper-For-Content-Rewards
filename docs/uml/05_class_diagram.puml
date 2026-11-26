@@ -1,0 +1,51 @@
+@startuml 05_class_diagram
+title ClipForge - Main classes
+skinparam shadowing false
+hide empty members
+
+class User {
+  username
+  email
+  role
+}
+class Project {
+  source_url
+  status
+  progress
+}
+class Transcript {
+  language
+  segments_json
+}
+class Highlight {
+  start_time
+  end_time
+  title
+}
+class Clip {
+  file_path
+  viral_score
+  status
+}
+class Job {
+  type
+  status
+}
+
+class JobRunner {
+  submit_project()
+}
+class Pipeline {
+  run_project()
+}
+
+User "1" -- "*" Project
+Project "1" -- "0..1" Transcript
+Project "1" -- "*" Highlight
+Project "1" -- "*" Clip
+Project "1" -- "*" Job
+Highlight "1" -- "*" Clip
+
+JobRunner ..> Pipeline : runs
+Pipeline ..> Project : updates
+@enduml

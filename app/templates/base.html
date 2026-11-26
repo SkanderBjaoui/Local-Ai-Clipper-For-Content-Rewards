@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}ClipForge{% endblock %} · ClipForge</title>
+  <script src="/static/js/theme.js"></script>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+{% if user %}
+<header class="topbar">
+  <div class="container">
+    <a class="brand" href="/"><div class="logo">▶</div><span class="name">ClipForge</span></a>
+    <nav class="nav" aria-label="Main">
+      {% set p = request.url.path %}
+      <a href="/" class="{{ 'active' if p == '/' }}">Dashboard</a>
+      <a href="/projects" class="{{ 'active' if p.startswith('/projects') }}">Projects</a>
+      <a href="/clips" class="{{ 'active' if p.startswith('/clips') }}">Clips</a>
+      <a href="/profile" class="{{ 'active' if p.startswith('/profile') }}">Profile</a>
+      {% if user.is_admin %}<a href="/admin" class="{{ 'active' if p.startswith('/admin') }}">Admin</a>{% endif %}
+    </nav>
+    <div class="actions">
+      <button class="btn" data-open-dialog="new-project-dialog" type="button">+ New project</button>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">◐</button>
+      <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn secondary" type="submit">Logout</button></form>
+    </div>
+  </div>
+</header>
+{% endif %}
+<main class="container">{% block content %}{% endblock %}</main>
+
+<div id="toasts" aria-live="polite"></div>
+{% for kind, msg in flashes %}<span data-flash="{{ kind }}" hidden>{{ msg }}</span>{% endfor %}
+
+<dialog id="confirm-dialog">
+  <h2>Are you sure?</h2><p id="confirm-text" class="muted"></p>
+  <div class="dialog-actions">
+    <button class="btn secondary" type="button" data-close-dialog>Cancel</button>
+    <button class="btn danger" type="button" id="confirm-ok">Confirm</button>
+  </div>
+</dialog>
+{% if user %}{% include "partials/_new_project_modal.html" %}{% endif %}
+<script src="/static/js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "partials/_cards.html" import clip_card %}
+{% block title %}Clips{% endblock %}
+{% block content %}
+<div class="page-head"><h1>All clips</h1><span class="muted">Sorted by viral score</span></div>
+{% if clips %}<div class="grid cols-clips">{% for c in clips %}{{ clip_card(c) }}{% endfor %}</div>
+{% else %}<div class="card empty"><div class="big">✂️</div><h3>No clips yet</h3><p>Finished projects show their clips here.</p></div>{% endif %}
+{% endblock %}

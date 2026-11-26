@@ -1,0 +1,13 @@
+{% extends "auth/_layout.html" %}
+{% block title %}Register{% endblock %}
+{% block heading %}Create account{% endblock %}
+{% block form %}
+<form method="post" action="/register"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label for="username">Username</label><input id="username" type="text" name="username" value="{{ username or '' }}" required minlength="3" maxlength="32" autocomplete="username">
+  <label for="email">Email</label><input id="email" type="email" name="email" value="{{ email or '' }}" required autocomplete="email">
+  <label for="password">Password</label><input id="password" type="password" name="password" required minlength="8" autocomplete="new-password">
+  <label for="confirm">Confirm password</label><input id="confirm" type="password" name="confirm" required autocomplete="new-password">
+  <button class="btn" type="submit">Create account</button>
+</form>
+<p class="muted small" style="text-align:center;margin-top:1rem">Already registered? <a href="/login">Sign in</a></p>
+{% endblock %}

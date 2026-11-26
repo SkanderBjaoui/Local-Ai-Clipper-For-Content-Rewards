@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.db
+*.db-wal
+*.db-shm
+storage/users/
+storage/uploads/
+storage/music/*
+!storage/music/.gitkeep
+.pytest_cache/
+graphify-out/cache/

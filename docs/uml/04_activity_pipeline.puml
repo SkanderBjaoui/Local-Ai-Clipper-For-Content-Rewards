@@ -1,0 +1,18 @@
+@startuml 04_activity_pipeline
+title ClipForge - Processing pipeline
+skinparam shadowing false
+
+start
+:Project queued;
+:Download video\n(skipped for uploaded files);
+:Transcribe speech (Whisper);
+:Find best moments (Ollama);
+repeat :Render 9:16 clip\nsubtitles, music, score;
+repeat while (more highlights?) is (yes) not (no)
+if (at least one clip ready?) then (yes)
+  :Project completed;
+else (no)
+  :Project failed\n(Retry skips finished steps);
+endif
+stop
+@enduml

@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=8.0
+# Knowledge-graph tooling for AI-assisted development (see README "Development with graphify")
+graphifyy

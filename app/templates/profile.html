@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<h1>Profile</h1>
+<form class="card" method="post" action="/profile" style="max-width:520px"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% if error %}<div class="error-text">{{ error }}</div>{% endif %}
+  <label>Username</label><input type="text" value="{{ user.username }}" disabled>
+  <label for="p-email">Email</label><input id="p-email" type="email" name="email" value="{{ user.email }}" required>
+  <h2 style="margin-top:1.5rem">Change password</h2>
+  <label for="p-cur">Current password</label><input id="p-cur" type="password" name="current_password" autocomplete="current-password">
+  <label for="p-new">New password</label><input id="p-new" type="password" name="new_password" autocomplete="new-password" minlength="8">
+  <label for="p-conf">Confirm new password</label><input id="p-conf" type="password" name="confirm" autocomplete="new-password">
+  <div class="btn-row"><button class="btn" type="submit">Save changes</button></div>
+  <p class="muted small">Role: {{ user.role }} · Storage quota: {{ user.storage_quota_mb }} MB · Member since {{ user.created_at|dt }}</p>
+</form>
+{% endblock %}

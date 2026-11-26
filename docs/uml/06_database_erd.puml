@@ -1,0 +1,72 @@
+@startuml 06_database_erd
+title ClipForge - Database
+skinparam shadowing false
+hide circle
+
+entity users {
+  * id : int <<PK>>
+  --
+  username
+  email
+  role
+  storage_quota_mb
+}
+entity projects {
+  * id : int <<PK>>
+  --
+  user_id <<FK>>
+  source_url
+  status
+  progress
+}
+entity transcripts {
+  * id : int <<PK>>
+  --
+  project_id <<FK>>
+  segments_json
+}
+entity highlights {
+  * id : int <<PK>>
+  --
+  project_id <<FK>>
+  start_time
+  end_time
+  title
+}
+entity clips {
+  * id : int <<PK>>
+  --
+  project_id <<FK>>
+  user_id <<FK>>
+  highlight_id <<FK>>
+  file_path
+  viral_score
+}
+entity jobs {
+  * id : int <<PK>>
+  --
+  project_id <<FK>>
+  type
+  status
+}
+entity audit_log {
+  * id : int <<PK>>
+  --
+  user_id <<FK>>
+  action
+}
+entity settings {
+  * key : text <<PK>>
+  --
+  value
+}
+
+users ||--o{ projects
+users ||--o{ clips
+users |o--o{ audit_log
+projects ||--o| transcripts
+projects ||--o{ highlights
+projects ||--o{ clips
+projects ||--o{ jobs
+highlights |o--o{ clips
+@enduml

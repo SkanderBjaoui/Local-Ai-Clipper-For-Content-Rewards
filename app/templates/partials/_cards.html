@@ -1,0 +1,16 @@
+{% macro project_card(p) %}
+<a class="card project-card" href="/projects/{{ p.id }}" data-project-id="{{ p.id }}" data-status="{{ p.status }}">
+  <h3>{{ p.display_title }}</h3>
+  <div class="meta"><span class="badge {{ p.status }}">{{ p.status }}</span><span class="muted small">{{ p.created_at|dt }}</span></div>
+  <div class="bar" role="progressbar" aria-valuenow="{{ p.progress }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ p.progress }}%"></span></div>
+  <div class="muted small"><span class="pct">{{ p.progress }}%</span>{% if p.duration_seconds %} · {{ p.duration_seconds|duration }}{% endif %}{% if p.status == 'failed' and p.error_message %} · <span style="color:var(--danger)">{{ p.error_message[:90] }}</span>{% endif %}</div>
+</a>
+{% endmacro %}
+
+{% macro clip_card(c) %}
+<a class="clip-card skeleton" href="/clips/{{ c.id }}">
+  {% if c.thumbnail_path %}<img data-skeleton src="/clips/{{ c.id }}/thumbnail" alt="{{ c.title }}" loading="lazy">{% endif %}
+  <span class="score {{ 'hi' if c.viral_score >= 70 else ('mid' if c.viral_score >= 45) }}">{{ c.viral_score }}</span>
+  <div class="overlay"><div class="t">{{ c.title }}</div><div class="small">{{ c.duration_seconds|round|int }}s{% if c.status != 'ready' %} · {{ c.status }}{% endif %}</div></div>
+</a>
+{% endmacro %}

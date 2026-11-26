@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "partials/_cards.html" import project_card, clip_card %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Welcome back, {{ user.username }}</h1><p class="muted">Turn long videos into viral shorts.</p></div>
+  <button class="btn" data-open-dialog="new-project-dialog" type="button">+ New project</button></div>
+
+<div class="grid cols-4">
+  <div class="card stat"><div class="label">Projects</div><div class="value">{{ stats.projects }}</div></div>
+  <div class="card stat"><div class="label">Clips generated</div><div class="value">{{ stats.clips }}</div></div>
+  <div class="card stat"><div class="label">Average viral score</div><div class="value">{{ stats.avg_score }}<span class="muted small"> / 100</span></div></div>
+  <div class="card stat"><div class="label">Storage used</div><div class="value">{{ stats.storage_used_mb }}<span class="muted small"> / {{ stats.storage_quota_mb }} MB</span></div>
+    <div class="bar" style="margin-top:.6rem"><span style="width: {{ stats.storage_pct }}%"></span></div></div>
+</div>
+
+<div class="section-title"><h2>Recent projects</h2><a href="/projects">View all</a></div>
+{% if projects %}<div class="grid cols-3">{% for p in projects %}{{ project_card(p) }}{% endfor %}</div>
+{% else %}<div class="card empty"><div class="big">🎬</div><h3>No projects yet</h3><p>Paste a YouTube link and ClipForge will find the best moments.</p>
+  <button class="btn" data-open-dialog="new-project-dialog" type="button">Create your first project</button></div>{% endif %}
+
+<div class="section-title"><h2>Top clips</h2><a href="/clips">View all</a></div>
+{% if clips %}<div class="grid cols-clips">{% for c in clips %}{{ clip_card(c) }}{% endfor %}</div>
+{% else %}<div class="card empty">Generated clips will appear here, ranked by viral score.</div>{% endif %}
+{% endblock %}

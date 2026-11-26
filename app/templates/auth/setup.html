@@ -1,0 +1,13 @@
+{% extends "auth/_layout.html" %}
+{% block title %}First-run setup{% endblock %}
+{% block heading %}Welcome — create the administrator{% endblock %}
+{% block form %}
+<p class="muted">No administrator exists yet. This account will manage users, settings and the music library.</p>
+<form method="post" action="/setup"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label for="username">Admin username</label><input id="username" type="text" name="username" value="{{ username or '' }}" required minlength="3" maxlength="32" autofocus autocomplete="username">
+  <label for="email">Email</label><input id="email" type="email" name="email" value="{{ email or '' }}" required>
+  <label for="password">Password</label><input id="password" type="password" name="password" required minlength="8" autocomplete="new-password">
+  <label for="confirm">Confirm password</label><input id="confirm" type="password" name="confirm" required autocomplete="new-password">
+  <button class="btn" type="submit">Create administrator</button>
+</form>
+{% endblock %}

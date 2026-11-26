@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-wrap"><div class="card auth-card">
+  <div class="brand" style="margin-bottom:1rem"><div class="logo">▶</div><span>ClipForge</span></div>
+  <h1>{% block heading %}{% endblock %}</h1>
+  {% if error %}<div class="error-text" role="alert">{{ error }}</div>{% endif %}
+  {% block form %}{% endblock %}
+</div></div>
+{% endblock %}

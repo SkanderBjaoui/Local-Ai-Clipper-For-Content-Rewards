@@ -1,0 +1,30 @@
+@startuml 01_use_case
+title ClipForge - Use cases
+left to right direction
+skinparam shadowing false
+
+actor User
+actor Admin
+User <|-- Admin
+
+rectangle ClipForge {
+  usecase "Log in / register" as Login
+  usecase "Create project\n(YouTube link or file)" as Create
+  usecase "Follow progress" as Progress
+  usecase "View and edit clips" as Edit
+  usecase "Download clip" as Download
+  usecase "Manage users" as Users
+  usecase "Edit settings\nand music" as Settings
+  usecase "View stats\nand audit log" as Stats
+}
+
+User --> Login
+User --> Create
+User --> Progress
+User --> Edit
+User --> Download
+
+Admin --> Users
+Admin --> Settings
+Admin --> Stats
+@enduml

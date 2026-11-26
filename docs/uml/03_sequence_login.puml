@@ -1,0 +1,20 @@
+@startuml 03_sequence_login
+title ClipForge - Log in
+skinparam shadowing false
+autonumber
+
+actor User
+participant Browser
+participant "Auth router" as R
+database DB
+
+User -> Browser : username + password
+Browser -> R : POST /login
+R -> R : check CSRF and rate limit
+R -> DB : find user
+alt valid
+  R --> Browser : session cookie, redirect to /
+else invalid
+  R --> Browser : error (401)
+end
+@enduml

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<div class="grid cols-2">
+<form class="card" method="post" action="/admin/settings"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <h2>Application settings</h2>
+  <label for="s-w">Default Whisper model</label>
+  <select id="s-w" name="whisper_model">{% for m in whisper_models %}<option {{ 'selected' if m == cfg.whisper_model }}>{{ m }}</option>{% endfor %}</select>
+  <label for="s-o">Ollama model</label>
+  <input id="s-o" type="text" name="ollama_model" value="{{ cfg.ollama_model }}" list="ollama-list" required>
+  <datalist id="ollama-list">{% for m in ollama_models %}<option value="{{ m }}">{% endfor %}</datalist>
+  {% if not ollama_models %}<div class="field-hint">Ollama is not reachable - start it to see installed models.</div>{% endif %}
+  <div class="row">
+    <div><label for="s-m">Max video length (min)</label><input id="s-m" type="number" name="max_video_minutes" min="1" max="600" value="{{ cfg.max_video_minutes }}"></div>
+    <div><label for="s-q">Default user quota (MB)</label><input id="s-q" type="number" name="default_quota_mb" min="100" value="{{ cfg.default_quota_mb }}"></div>
+    <div><label for="s-u">Max music upload (MB)</label><input id="s-u" type="number" name="max_upload_mb" min="1" max="200" value="{{ cfg.max_upload_mb }}"></div>
+  </div>
+  <label class="check"><input type="checkbox" name="allow_registration" {{ 'checked' if cfg.allow_registration == 'true' }}> Allow public registration</label>
+  <label class="check"><input type="checkbox" name="music_enabled" {{ 'checked' if cfg.music_enabled == 'true' }}> Enable background music</label>
+  <div class="btn-row"><button class="btn" type="submit">Save settings</button></div>
+</form>
+
+<div class="card"><h2>Music library</h2>
+  <p class="muted small">Royalty-free tracks only. Users pick from these when creating clips.</p>
+  {% for t in tracks %}<div style="display:flex;justify-content:space-between;align-items:center;padding:.4rem 0;border-bottom:1px solid var(--border)">
+    <span>🎵 {{ t }}</span>
+    <form method="post" action="/admin/music/delete" data-confirm="Remove {{ t }} from the library?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="name" value="{{ t }}"><button class="btn sm danger" type="submit">Remove</button></form></div>
+  {% else %}<div class="empty">No tracks yet.</div>{% endfor %}
+  <form method="post" action="/admin/music" enctype="multipart/form-data" style="margin-top:1rem"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="m-file">Upload track (mp3, wav, m4a, ogg, aac, flac)</label>
+    <input id="m-file" type="file" name="file" accept=".mp3,.wav,.m4a,.ogg,.aac,.flac" required>
+    <div class="btn-row"><button class="btn secondary" type="submit">Upload</button></div></form>
+</div>
+</div>
+{% endblock %}

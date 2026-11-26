@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<form class="filters" method="get" action="/admin/users">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search username or email" aria-label="Search users">
+  <select name="role" aria-label="Role"><option value="">All roles</option><option value="user" {{ 'selected' if role == 'user' }}>User</option><option value="admin" {{ 'selected' if role == 'admin' }}>Admin</option></select>
+  <select name="status" aria-label="Status"><option value="">Any status</option><option value="active" {{ 'selected' if status == 'active' }}>Active</option><option value="inactive" {{ 'selected' if status == 'inactive' }}>Inactive</option></select>
+  <button class="btn secondary" type="submit">Filter</button>
+</form>
+<div class="card table-wrap"><table>
+  <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Storage</th><th>Last login</th><th></th></tr></thead>
+  {% for r in rows %}{% set u = r.user %}<tr>
+    <td><b>{{ u.username }}</b><div class="muted small">{{ u.email }}</div></td>
+    <td><span class="badge {{ u.role }}">{{ u.role }}</span></td>
+    <td><span class="badge {{ 'completed' if u.is_active else 'failed' }}">{{ 'active' if u.is_active else 'inactive' }}</span></td>
+    <td>{{ r.used_mb }} / {{ u.storage_quota_mb }} MB</td><td>{{ u.last_login_at|dt }}</td>
+    <td style="white-space:nowrap">
+      <button class="btn sm secondary" type="button" data-edit-user="{{ u.id }}" data-name="{{ u.username }}" data-role="{{ u.role }}" data-active="{{ 1 if u.is_active else 0 }}" data-quota="{{ u.storage_quota_mb }}">Edit</button>
+      <form method="post" action="/admin/users/{{ u.id }}/reset-password" style="display:inline" data-confirm="Generate a new temporary password for {{ u.username }}?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn sm secondary" type="submit">Reset password</button></form>
+      {% if u.id != user.id %}<form method="post" action="/admin/users/{{ u.id }}/delete" style="display:inline" data-confirm="Delete {{ u.username }} and ALL of their projects and clips? This cannot be undone."><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn sm danger" type="submit">Delete</button></form>{% endif %}
+    </td></tr>
+  {% else %}<tr><td colspan="6" class="empty">No users match.</td></tr>{% endfor %}
+</table></div>
+
+<dialog id="edit-user-dialog">
+  <h2>Edit <span id="eu-name"></span></h2>
+  <form id="edit-user-form" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="eu-role">Role</label><select id="eu-role" name="role"><option value="user">User</option><option value="admin">Admin</option></select>
+    <label class="check"><input type="checkbox" name="is_active"> Account active</label>
+    <label for="eu-quota">Storage quota (MB)</label><input id="eu-quota" type="number" name="storage_quota_mb" min="100" required>
+    <label for="eu-pw">New password <span class="muted">(leave empty to keep)</span></label><input id="eu-pw" type="password" name="new_password" minlength="8" autocomplete="new-password">
+    <div class="dialog-actions"><button class="btn secondary" type="button" data-close-dialog>Cancel</button><button class="btn" type="submit">Save</button></div>
+  </form>
+</dialog>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% set ap = request.url.path %}
+<div class="page-head"><h1>Administration</h1>
+  <nav class="nav" aria-label="Admin" style="flex:none">
+    <a href="/admin" class="{{ 'active' if ap == '/admin' }}">Overview</a>
+    <a href="/admin/users" class="{{ 'active' if ap.startswith('/admin/users') }}">Users</a>
+    <a href="/admin/audit" class="{{ 'active' if ap.startswith('/admin/audit') }}">Audit log</a>
+    <a href="/admin/settings" class="{{ 'active' if ap.startswith('/admin/settings') }}">Settings</a>
+  </nav></div>

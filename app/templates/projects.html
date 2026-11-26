@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "partials/_cards.html" import project_card %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Projects</h1><button class="btn" data-open-dialog="new-project-dialog" type="button">+ New project</button></div>
+{% if projects %}<div class="grid cols-3">{% for p in projects %}{{ project_card(p) }}{% endfor %}</div>
+{% else %}<div class="card empty"><div class="big">📁</div><h3>Nothing here yet</h3><p>Start a project to generate your first clips.</p></div>{% endif %}
+{% endblock %}

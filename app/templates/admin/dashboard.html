@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<div class="grid cols-4">
+  <div class="card stat"><div class="label">Users</div><div class="value">{{ data.totals.users }}</div></div>
+  <div class="card stat"><div class="label">Projects</div><div class="value">{{ data.totals.projects }}</div></div>
+  <div class="card stat"><div class="label">Clips</div><div class="value">{{ data.totals.clips }}</div></div>
+  <div class="card stat"><div class="label">Active jobs</div><div class="value">{{ data.totals.active_jobs }}</div></div>
+</div>
+<div class="grid cols-2" style="margin-top:1rem">
+  <div class="card"><h3>Projects per day</h3><canvas id="chart-projects" class="chart"></canvas></div>
+  <div class="card"><h3>Clips per day</h3><canvas id="chart-clips" class="chart"></canvas></div>
+  <div class="card"><h3>Jobs by status</h3><canvas id="chart-jobs" class="chart"></canvas></div>
+  <div class="card"><h3>Storage per user (MB)</h3><canvas id="chart-storage" class="chart"></canvas></div>
+</div>
+<script type="application/json" id="chart-data">{{ data|tojson }}</script>
+{% endblock %}

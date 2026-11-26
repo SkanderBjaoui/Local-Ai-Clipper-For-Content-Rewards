@@ -1,0 +1,26 @@
+@startuml 02_sequence_create_project
+title ClipForge - Create a project
+skinparam shadowing false
+autonumber
+
+actor User
+participant Browser
+participant "Router" as R
+participant "Job runner" as W
+participant "Pipeline" as P
+database DB
+
+User -> Browser : link or video file
+Browser -> R : POST /api/projects
+R -> DB : save project (queued)
+R -> W : submit
+R --> Browser : project page
+W -> P : run
+P -> P : download
+P -> P : transcribe (Whisper)
+P -> P : find highlights (Ollama)
+P -> P : render clips (FFmpeg)
+P -> DB : save clips, status = completed
+Browser -> R : poll progress
+R --> Browser : status, progress
+@enduml

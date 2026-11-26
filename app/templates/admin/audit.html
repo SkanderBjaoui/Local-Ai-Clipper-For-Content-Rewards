@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<form class="filters" method="get" action="/admin/audit">
+  <input type="search" name="user" value="{{ user_q }}" placeholder="Filter by username" aria-label="Username">
+  <select name="action" aria-label="Action"><option value="">All actions</option>{% for a in actions %}<option {{ 'selected' if a == action }}>{{ a }}</option>{% endfor %}</select>
+  <button class="btn secondary" type="submit">Filter</button>
+</form>
+<div class="card table-wrap"><table>
+  <thead><tr><th>Time (UTC)</th><th>User</th><th>Action</th><th>Target</th><th>IP</th></tr></thead>
+  {% for log, name in rows %}<tr><td>{{ log.created_at|dt }}</td><td>{{ name or '—' }}</td><td class="mono">{{ log.action }}</td><td>{{ log.target_type or '' }} {{ log.target_id or '' }}</td><td class="mono">{{ log.ip_address or '' }}</td></tr>
+  {% else %}<tr><td colspan="5" class="empty">No entries.</td></tr>{% endfor %}
+</table></div>
+<p class="muted small">Showing the latest 300 matching entries.</p>
+{% endblock %}

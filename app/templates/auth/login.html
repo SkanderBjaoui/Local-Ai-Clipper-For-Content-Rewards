@@ -1,0 +1,13 @@
+{% extends "auth/_layout.html" %}
+{% block title %}Sign in{% endblock %}
+{% block heading %}Sign in{% endblock %}
+{% block form %}
+<form method="post" action="/login"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label for="identifier">Username or email</label>
+  <input id="identifier" type="text" name="identifier" value="{{ identifier or '' }}" required autofocus autocomplete="username">
+  <label for="password">Password</label>
+  <input id="password" type="password" name="password" required autocomplete="current-password">
+  <button class="btn" type="submit">Sign in</button>
+</form>
+<p class="muted small" style="text-align:center;margin-top:1rem"><a href="/register">Create an account</a></p>
+{% endblock %}

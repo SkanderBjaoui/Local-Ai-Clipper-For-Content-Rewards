@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ clip.title }}{% endblock %}
+{% block content %}
+<p><a href="/projects/{{ project.id }}">← {{ project.display_title }}</a></p>
+<div class="viewer" data-clip-id="{{ clip.id }}" data-clip-status="{{ clip.status }}">
+  <div>
+    <div class="player {{ 'skeleton' if clip.status == 'rendering' }}">
+      {% if clip.status == 'ready' and clip.file_path %}
+      <video controls playsinline preload="metadata" poster="/clips/{{ clip.id }}/thumbnail" src="/clips/{{ clip.id }}/video"></video>
+      {% elif clip.status == 'rendering' %}<div class="empty" style="color:#fff;padding-top:40%">Rendering…</div>
+      {% else %}<div class="empty" style="color:#fff;padding-top:40%">Render failed<br><span class="small">{{ clip.error }}</span></div>{% endif %}
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div style="display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap">
+        <div><div class="muted small">Viral score</div><div class="score-big">{{ clip.viral_score }}</div></div>
+        <div class="breakdown" style="flex:1;min-width:220px">
+          {% for key in ['hook','curiosity','emotion','engagement'] %}{% set b = breakdown.get(key, {}) %}
+          <div class="item"><div class="top"><span>{{ key }}</span><span>{{ b.get('score', 0) }}/25</span></div>
+            <div class="bar"><span style="width: {{ (b.get('score', 0) * 4)|round|int }}%"></span></div>
+            <div class="muted small">{{ b.get('explanation', '') }}</div></div>{% endfor %}
+        </div>
+      </div>
+    </div>
+    <form class="card" method="post" action="/clips/{{ clip.id }}/update"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <h2>Title &amp; caption</h2>
+      <label for="c-title">Title</label><input id="c-title" type="text" name="title" value="{{ clip.title }}" maxlength="300" required>
+      <label for="c-cap">Caption</label><textarea id="c-cap" name="caption" maxlength="2000">{{ clip.caption }}</textarea>
+      <div class="btn-row"><button class="btn" type="submit">Save</button></div>
+    </form>
+    <form class="card" method="post" action="/clips/{{ clip.id }}/subtitles"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <h2>Subtitles &amp; audio</h2>
+      <div class="row">
+        <div><label for="c-sub">Subtitles</label><select id="c-sub" name="enabled"><option value="on" {{ 'selected' if clip.has_subtitles }}>On</option><option value="off" {{ 'selected' if not clip.has_subtitles }}>Off</option></select></div>
+        <div><label for="c-style">Style</label><select id="c-style" name="style">{% for s in styles %}<option value="{{ s }}" {{ 'selected' if s == clip.subtitle_style }}>{{ s|replace('_',' ')|title }}</option>{% endfor %}</select></div>
+        {% if music_tracks %}<div><label for="c-music">Music</label><select id="c-music" name="music_track"><option value="">None</option>{% for t in music_tracks %}<option {{ 'selected' if t == clip.music_track }}>{{ t }}</option>{% endfor %}</select></div>{% endif %}
+      </div>
+      <div class="btn-row"><button class="btn secondary" type="submit" {{ 'disabled' if clip.status == 'rendering' }}>Regenerate clip</button></div>
+      <p class="field-hint">Re-renders the clip from the source video with the chosen subtitle and music settings.</p>
+    </form>
+    <div class="btn-row" style="margin:0">
+      {% if clip.status == 'ready' %}<a class="btn" href="/clips/{{ clip.id }}/download">⬇ Download MP4</a>{% endif %}
+      <form method="post" action="/clips/{{ clip.id }}/delete" data-confirm="Delete this clip permanently?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn danger" type="submit">Delete</button></form>
+    </div>
+  </div>
+</div>
+{% endblock %}

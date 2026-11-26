@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "partials/_cards.html" import clip_card %}
+{% block title %}{{ project.display_title }}{% endblock %}
+{% block content %}
+<div data-detail-project="{{ project.id }}" data-status="{{ project.status }}" data-clips="{{ clips|selectattr('status','equalto','ready')|list|length }}">
+<div class="page-head">
+  <div><h1>{{ project.display_title }}</h1>
+    <p class="muted"><span class="badge {{ project.status }}">{{ project.status }}</span>
+      {% if project.uploader %} · {{ project.uploader }}{% endif %}{% if project.duration_seconds %} · {{ project.duration_seconds|duration }}{% endif %}
+      {% if project.is_upload %}· Uploaded file{% else %}· <a href="{{ project.source_url }}" target="_blank" rel="noopener noreferrer">Source ↗</a>{% endif %}</p></div>
+  <div class="btn-row" style="margin:0">
+    {% if project.status == 'failed' %}<form method="post" action="/projects/{{ project.id }}/retry"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn" type="submit">Retry</button></form>{% endif %}
+    <form method="post" action="/projects/{{ project.id }}/delete" data-confirm="Delete this project, its transcript and all of its clips? This cannot be undone."><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn danger" type="submit">Delete</button></form>
+  </div>
+</div>
+
+{% if project.status == 'failed' %}<div class="error-text"><b>Processing failed:</b> {{ project.error_message }}</div>{% endif %}
+
+<div class="card">
+  <div class="timeline">
+    {% for s in timeline %}<div class="step {{ s.state }}">{{ s.name }}<small>{{ {'done':'Complete','active':'In progress','failed':'Failed','pending':'Waiting'}[s.state] }}</small></div>{% endfor %}
+  </div>
+  {% if project.status not in ('completed','failed') %}
+  <div class="bar" id="detail-bar" style="margin-top:1rem"><span style="width: {{ project.progress }}%"></span></div>
+  <div class="muted small" style="margin-top:.3rem">Overall progress: <span id="detail-pct">{{ project.progress }}%</span> - you can leave this page, processing continues.</div>
+  {% endif %}
+</div>
+
+<div class="section-title"><h2>Clips ({{ clips|length }})</h2></div>
+{% if clips %}<div class="grid cols-clips">{% for c in clips %}{{ clip_card(c) }}{% endfor %}</div>
+{% else %}<div class="card empty">{% if project.status in ('completed','failed') %}No clips were produced.{% else %}Clips will appear here as they finish rendering.{% endif %}</div>{% endif %}
+
+<div class="grid cols-2" style="margin-top:2rem">
+  <div class="card"><h2>Highlights</h2>
+    {% for h in highlights %}<div class="highlight-item">
+      <b>{{ h.title }}</b> <span class="badge">{{ h.category }}</span>
+      <div class="muted small">{{ h.start_time|duration }} – {{ h.end_time|duration }} · quality {{ h.quality|round(1) }}/10</div>
+      <div>{{ h.reason }}</div>{% if h.hook_text %}<div class="muted small">Hook: “{{ h.hook_text }}”</div>{% endif %}</div>
+    {% else %}<p class="muted">Highlights appear after analysis.</p>{% endfor %}
+  </div>
+  <div class="card"><h2>Transcript {% if project.transcript %}<span class="badge">{{ project.transcript.language }}</span>{% endif %}</h2>
+    {% if segments %}
+    <input type="search" id="transcript-search" placeholder="Search transcript..." aria-label="Search transcript"><div class="muted small" id="transcript-count"></div>
+    <div class="transcript" style="margin-top:.5rem">{% for s in segments %}<div class="seg"><span class="ts">{{ s.start|duration }}</span><span class="tx" data-raw="{{ s.text }}">{{ s.text }}</span></div>{% endfor %}</div>
+    {% else %}<p class="muted">The transcript appears after transcription.</p>{% endif %}
+  </div>
+</div>
+
+<details class="card" style="margin-top:1rem"><summary><b>Job log</b></summary>
+  <div class="table-wrap"><table><thead><tr><th>Stage</th><th>Status</th><th>Started</th><th>Finished</th></tr></thead>
+  {% for j in jobs %}<tr><td>{{ j.type }}</td><td><span class="badge {{ j.status }}">{{ j.status }}</span></td><td>{{ j.started_at|dt }}</td><td>{{ j.finished_at|dt }}</td></tr>{% endfor %}</table></div>
+</details>
+</div>
+{% endblock %}
